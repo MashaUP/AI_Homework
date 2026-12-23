@@ -1,55 +1,61 @@
-## Artificial Intelligence Homework: N-Queens Solver
+# N-Queens, twice
 
-Artificial Intelligence 2025/2026
-Andrea Masciarelli 1771443
+**The same puzzle given to a search algorithm written by hand (A\*) and to a theorem prover (Z3), from 4 to 30 queens.**
 
-
-## Project Description
-This project implements and compares two distinct Artificial Intelligence techniques to solve the **N-Queens Problem**:
-
-1.  **A* Search (A-Star):** A path-finding approach using the "Graph Search" algorithm with duplicate elimination. It utilizes a domain-specific heuristic (*Remaining Queens*) to guide the search towards the goal state.
-2.  **Constraint Satisfaction Problem (CSP):** A declarative approach where the problem is modeled as a set of variables and constraints (row, column, and diagonal checks) and solved using the **Z3 Theorem Prover**.
-
-The project includes an automated experimental pipeline (`run_experiments.py`) that scales the problem size from **N=4 to N=30**, collecting and visualizing metrics such as:
-* Execution Time.
-* Memory Usage (Frontier + Explored Set).
-* Search Effort (Nodes Expanded).
-* Branching Factors (Min, Max, Avg).
-* CSP Metrics (Conflicts and Decisions).
-
-## Prerequisites & Installation
-The project is developed in **Python 3**. To run the code, you need to install the following external libraries:
-
-* **z3-solver**: For the CSP implementation.
-* **matplotlib**: To generate the performance plots.
-
-### Installation
-You can install the dependencies via `pip` by running the following command in your terminal:
-
-```bash
-pip install z3-solver matplotlib
+```text
+. . Q . . . . .
+. . . . . Q . .        Place n queens on an n × n board
+. . . Q . . . .        so that no two of them share
+. Q . . . . . .        a row, a column or a diagonal.
+. . . . . . . Q
+. . . . Q . . .        n = 8, found by A*
+. . . . . . Q .
+Q . . . . . . .
 ```
 
-## How to Run
-To reproduce the experimental results and generate the plots:
+![Overview of the results](Images/overview.png)
 
-1.  Clone this repository or download the source code.
-2.  Open a terminal in the project root directory.
-3.  Run the main experiment script:
+## What came out
+
+**A\* works, but the heuristic is not the reason.** With one queen per move and *h* = queens still to place, every state has the same value: *f* = placed + missing = *n*. The heuristic is admissible and tells the search nothing, so the order of the queue decides everything. That is why 28 queens cost 1.88 million states and 29 queens only 745 thousand.
+
+**Z3 is not slow, my first model was.** The homework writes the diagonals as one absolute value for every pair of queens and Z3 falls behind A\*. The rules can also be written with sums and differences that are all different, or with one Boolean per square:
+
+| Median time, 3 seeds | n = 20 | n = 24 | n = 28 | n = 30 |
+|:--|--:|--:|--:|--:|
+| `pairs`, used in the homework | 0.51 s | 2.85 s | 13.23 s | over 120 s |
+| `distinct`, three all-different constraints | 0.23 s | 0.93 s | 1.56 s | 3.51 s |
+| `boolean`, at most one queen per line | 0.02 s | 0.01 s | 0.02 s | 0.02 s |
+
+Times depend on the machine and on the version of Z3; the gap between the rows is what matters.
+
+## Try it
 
 ```bash
-python run_experiments.py
+git clone https://github.com/MashaUP/AI_Homework.git
+cd AI_Homework
+pip install -r requirements.txt
+
+python main.py                   # one board with A*
+python main_csp.py               # one board with Z3
+python compare_encodings.py      # the table above, some minutes
+python run_experiments.py        # the full benchmark of the report, n = 4 to 30, and its plots
 ```
 
-### Output
-The script will:
-* Print a summary table of the results in the console.
-* Create a `results/` directory (if it doesn't exist).
-* Save the generated plots (PNG images) inside the `results/` folder.
+`run_experiments.py` needs patience and about 2.4 million states in memory for the largest board. To run the tests: `pip install pytest && python -m pytest`.
 
-## Project Structure
-* `astar.py`: Implementation of the A* algorithm and Node data structure.
-* `nqueens_problem.py`: Definition of the environment, state representation, and successors.
-* `nqueens_csp.py`: Implementation of the Z3 solver logic.
-* `run_experiments.py`: Main entry point to run tests and plotting.
-* `astar_metrics.py` & `csp_metrics.py`: Helper modules for data collection.
+## Files
+
+| File | What it does |
+|:--|:--|
+| `nqueens_problem.py` | The puzzle: states, legal moves, goal |
+| `astar.py` | A\* graph search with a priority queue |
+| `nqueens_csp.py` | The homework model for Z3 |
+| `compare_encodings.py` | The same puzzle in three encodings |
+| `astar_metrics.py`, `csp_metrics.py` | The solvers with counters for time, states, memory and branching |
+| `run_experiments.py` | Runs everything and draws the plots in `Images/` |
+| [`Report.pdf`](Report.pdf) | The report handed in for the course |
+
+The report came before this comparison: where it credits the heuristic, or blames the constraint solver, trust this page.
+
+Artificial Intelligence course, Sapienza University of Rome, 2025/2026. By [Andrea Masciarelli](https://github.com/MashaUP), [MIT license](LICENSE).

@@ -31,4 +31,5 @@ def n_queens_csp(n):
 
         return solution, stats
     else:
-        return None
+        # No solution (n = 2 and n = 3): keep the (solution, stats) shape the callers expect
+        return None, {}
