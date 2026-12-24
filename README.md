@@ -32,8 +32,8 @@ Times depend on the machine and on the version of Z3; the gap between the rows i
 ## Try it
 
 ```bash
-git clone https://github.com/MashaUP/AI_Homework.git
-cd AI_Homework
+git clone https://github.com/MashaUP/N-Queens.git
+cd N-Queens
 pip install -r requirements.txt
 
 python main.py                   # one board with A*
